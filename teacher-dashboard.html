@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e6b3ff;
+    }
+    .sidebar {
+      height: 100vh;
+      width: 250px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: #0d6efd;
+      color: #fff;
+      padding-top: 20px;
+    }
+    .sidebar h4 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: white;
+      text-decoration: none;
+      margin: 5px 0;
+      border-radius: 5px;
+    }
+    .sidebar a:hover {
+      background: #0b5ed7;
+    }
+    .content {
+      margin-left: 260px;
+      padding: 30px;
+    }
+
+    /* Gradient Cards */
+    .card {
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      background:#5c8a8a;
+      color: white;
+    }
+
+    .card h3 {
+      margin-bottom: 20px;
+    }
+
+    /* Student Table Styling */
+    #students .table thead th {
+      color: white;
+      background: rgba(0,0,0,0.3);
+    }
+    #students .table tbody td {
+      color: black;
+      background: rgba(255,255,255,0.3);
+    }
+
+    .table-responsive {
+      margin-top: 15px;
+    }
+    .btn {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>Teacher Panel</h4>
+    <a href="#" onclick="showSection('attendance')">📝 Attendance</a>
+    <a href="#" onclick="showSection('reports')">📊 Reports</a>
+    <a href="#" onclick="showSection('students')">👨‍🎓 Student Info</a>
+    <a href="teacher_login.html">🚪 Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Attendance Section -->
+    <div id="attendance" class="section">
+      <div class="card">
+        <h3>📝 Attendance</h3>
+        <p>Click below to start or stop attendance marking.</p>
+        <div class="d-flex gap-3 mt-3">
+          <button id="startBtn" class="btn btn-success">Start Attendance</button>
+          <button id="stopBtn" class="btn btn-danger" disabled>Stop Attendance</button>
+        </div>
+        <p id="status" class="mt-3 fw-bold"></p>
+      </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div id="reports" class="section" style="display:none;">
+      <div class="card">
+        <h3>📊 Reports</h3>
+        <p class="fw-bold">Attendance Summary</p>
+        <ul class="list-group">
+          <li class="list-group-item d-flex justify-content-between mb-2">
+            Present Students <span id="presentCount" class="badge bg-success">0</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            Absent Students <span id="absentCount" class="badge bg-danger">0</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Student Info Section -->
+    <div id="students" class="section" style="display:none;">
+      <div class="card">
+        <h3>👨‍🎓 Student Info</h3>
+        <p class="fw-bold">Click below to view student details.</p>
+        <button class="btn btn-primary mb-3" onclick="loadStudents()">Show Students</button>
+
+        <!-- Student Table -->
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped" id="studentTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Phone No</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody id="studentBody">
+              <!-- Data will load here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+      document.getElementById(sectionId).style.display = 'block';
+
+      if(sectionId === "reports"){
+        updateReport();
+      }
+    }
+
+    // Simulating total students
+    const totalStudents = 30;
+    let presentStudents = 0;
+
+    // Attendance Button Logic
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const status = document.getElementById("status");
+
+    startBtn.addEventListener("click", () => {
+      status.textContent = "✅ Attendance Started!";
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+
+      // Example: random present students
+      presentStudents = Math.floor(Math.random() * totalStudents) + 1;
+    });
+
+    stopBtn.addEventListener("click", () => {
+      status.textContent = "⛔ Attendance Stopped!";
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    function updateReport(){
+      document.getElementById("presentCount").textContent = presentStudents;
+      document.getElementById("absentCount").textContent = totalStudents - presentStudents;
+    }
+
+    // Dummy Student Data
+    const students = [
+      {roll: 1, name: "Rahul Sharma", phone: "9876543210", email: "rahul@example.com"},
+      {roll: 2, name: "Priya Verma", phone: "9123456780", email: "priya@example.com"},
+      {roll: 3, name: "Amit Patil", phone: "9988776655", email: "amit@example.com"},
+      {roll: 4, name: "Sneha Joshi", phone: "9871234560", email: "sneha@example.com"},
+      {roll: 5, name: "Karan Deshmukh", phone: "9765432109", email: "karan@example.com"}
+    ];
+
+    function loadStudents(){
+      const table = document.getElementById("studentTable");
+      const body = document.getElementById("studentBody");
+      body.innerHTML = ""; // Clear table
+
+      students.forEach(stu => {
+        const row = `<tr>
+                      <td>${stu.roll}</td>
+                      <td>${stu.name}</td>
+                      <td>${stu.phone}</td>
+                      <td>${stu.email}</td>
+                    </tr>`;
+        body.innerHTML += row;
+      });
+
+      table.style.display = "table";
+    }
+    function loadStudents(){
+  const table = document.getElementById("studentTable");
+  const body = document.getElementById("studentBody");
+  body.innerHTML = ""; // Clear table
+
+  fetch("fetch_students.php")
+    .then(res => res.json())
+    .then(data => {
+      data.forEach(stu => {
+        const row = `<tr>
+                      <td>${stu.roll}</td>
+                      <td>${stu.name}</td>
+                      <td>${stu.phone}</td>
+                      <td>${stu.email}</td>
+                    </tr>`;
+        body.innerHTML += row;
+      });
+      table.style.display = "table";
+    })
+    .catch(err => {
+      console.error("Error fetching students:", err);
+    });
+}
+
+  </script>
+</body>
+</html>
